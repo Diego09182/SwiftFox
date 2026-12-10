@@ -7,7 +7,6 @@ use App\Models\Post;
 use App\Models\User;
 use App\Notifications\ResourceNotification;
 use DomainException;
-use Illuminate\Support\Facades\Gate;
 
 class PostService extends AbstractService
 {
@@ -88,9 +87,6 @@ class PostService extends AbstractService
 
     public function deletePost(Post $post, User $actor): void
     {
-        if (Gate::denies('delete-post', $post)) {
-            throw new DomainException('您沒有權限刪除此資源');
-        }
         if ($actor->administration === 5) {
             $post->user->notify(new ResourceNotification(resourceType: 'post', resourceId: $post->id, title: '貼文已刪除', reason: '違反社群規範'));
         }

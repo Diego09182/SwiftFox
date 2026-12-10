@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -23,5 +24,14 @@ class UserTest extends TestCase
         $response->assertRedirect(route('main'));
 
         $this->assertDatabaseHas('users', ['account' => 'testuser']);
+    }
+
+    public function test_authenticated_user_cannot_access_welcome_page()
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/welcome')
+            ->assertRedirect(route('main'));
     }
 }

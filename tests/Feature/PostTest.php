@@ -33,5 +33,29 @@ class PostTest extends TestCase
             'like' => 0,
             'dislike' => 0,
         ]);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'points' => 10,
+        ]);
+    }
+
+    public function test_user_cannot_create_post_with_invalid_data()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->from('/forum/post/create')->post('/forum/post', [
+            'title' => 'A',
+            'content' => '',
+            'tag' => '無效分類',
+        ]);
+
+        $response->assertRedirect('/forum/post/create');
+        $response->assertSessionHasErrors(['title', 'content', 'tag']);
+        $this->assertDatabaseCount('posts', 0);
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'points' => 0,
+        ]);
     }
 }

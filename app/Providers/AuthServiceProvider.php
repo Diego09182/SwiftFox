@@ -13,7 +13,6 @@ use App\Models\Photo;
 use App\Models\Post;
 use App\Models\Video;
 use App\Models\Work;
-
 use App\Policies\ActivityPolicy;
 use App\Policies\ArticlePolicy;
 use App\Policies\ClubPolicy;

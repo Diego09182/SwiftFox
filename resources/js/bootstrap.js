@@ -28,12 +28,7 @@ window.Echo = new Echo({
     forceTLS: true
 });
 
-window.Echo.channel('public.bulletins')
+window.Echo.channel('bulletins')
     .listen('BulletinPublished', (event) => {
         M.toast({ html: '新公告發布: ' + event.title });
-    });
-
-window.Echo.private(`user.${userId}`)
-    .listen('.resource.notification', (data) => {
-         M.toast({ html: '收到專屬通知：', data });
     });

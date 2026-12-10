@@ -78,6 +78,7 @@ trait CacheStrategyTrait
 
         if ($key) {
             $cache->forget($key);
+
             return;
         }
 

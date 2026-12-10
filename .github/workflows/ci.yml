@@ -8,28 +8,48 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        php: [8.2]
+
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.2
+          php-version: ${{ matrix.php }}
           extensions: mbstring, pdo_sqlite
+          coverage: none
 
       - name: Install Dependencies
-        run: composer install --no-progress --prefer-dist
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Prepare Environment
         run: |
-          cp .env.example .env
+          cp .env.testing .env
           php artisan key:generate
 
-      - name: Clear config cache
-        run: php artisan config:clear
+      - name: Clear Cache
+        run: php artisan optimize:clear
 
-      - name: Run Migrations (SQLite in-memory recommended)
-        run: php artisan migrate --force
+      - name: Migrate DB
+        run: php artisan migrate:fresh
+
+      - name: Check PHP Style
+        run: vendor/bin/pint --test
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Frontend Dependencies
+        run: npm ci
+
+      - name: Build Frontend
+        run: npm run build
 
       - name: Run Tests
-        run: vendor/bin/phpunit --colors=always
+        run: php artisan test --colors=always

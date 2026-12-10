@@ -25,14 +25,24 @@ class ActivityService extends AbstractService
         });
     }
 
-    public function createActivity(array $data, ?UploadedFile $image = null): Activity
+    public function createActivity(array $data, ?UploadedFile $file = null): Activity
     {
-        if ($image) {
-            $data['image'] = $image->store('activities', 'public');
+        // =========================
+        // 檔案處理（統一欄位）
+        // =========================
+        if ($file) {
+            $data['filename'] = $file->getClientOriginalName();
+            $data['path'] = $file->store('activities', 'public');
         }
 
+        // =========================
+        // 建立資料
+        // =========================
         $activity = Activity::create($data);
 
+        // =========================
+        // 清快取
+        // =========================
         $this->clearCache();
 
         return $activity->fresh();
@@ -40,10 +50,16 @@ class ActivityService extends AbstractService
 
     public function deleteActivity(Activity $activity): void
     {
-        if ($activity->image && Storage::disk('public')->exists($activity->image)) {
-            Storage::disk('public')->delete($activity->image);
+        // =========================
+        // 刪檔案
+        // =========================
+        if ($activity->path && Storage::disk('public')->exists($activity->path)) {
+            Storage::disk('public')->delete($activity->path);
         }
 
+        // =========================
+        // 刪資料
+        // =========================
         $activity->delete();
 
         $this->clearCache($activity->id);
@@ -54,6 +70,7 @@ class ActivityService extends AbstractService
         if ($id) {
             $this->flushCache($this->cacheKey("show_{$id}"));
         }
+
         $this->flushCache();
     }
 }

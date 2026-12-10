@@ -36,7 +36,7 @@ class BulletinPublished implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return new Channel('public.bulletins');
+        return new Channel('bulletins');
     }
 
     /**
