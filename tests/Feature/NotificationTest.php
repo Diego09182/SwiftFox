@@ -58,7 +58,7 @@ class NotificationTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('notifications.read', $databaseNotification->id))
-            ->assertRedirect('/forum/posts/10/comment');
+            ->assertRedirect(route('notifications.index'));
 
         $this->assertNotNull($databaseNotification->fresh()->read_at);
 

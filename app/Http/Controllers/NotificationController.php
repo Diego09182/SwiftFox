@@ -53,9 +53,7 @@ class NotificationController extends Controller
 
         $databaseNotification->markAsRead();
 
-        $url = $databaseNotification->data['url'] ?? null;
-
-        return $url ? redirect($url) : back();
+        return redirect()->route('notifications.index');
     }
 
     public function updatePreferences(Request $request)
