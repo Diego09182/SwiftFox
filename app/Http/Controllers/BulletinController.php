@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Events\BulletinPublished;
 use App\Models\Bulletin;
+use App\Models\User;
+use App\Notifications\ResourceNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -35,6 +37,18 @@ class BulletinController extends Controller
         $bulletin->save();
 
         event(new BulletinPublished($validatedData['title'], $bulletin->content));
+
+        User::query()
+            ->where('status', 1)
+            ->whereKeyNot(Auth::id())
+            ->each(fn (User $user) => $user->notify(new ResourceNotification(
+                resourceType: 'bulletin',
+                resourceId: $bulletin->id,
+                title: '新公告：'.$bulletin->title,
+                reason: $bulletin->content,
+                category: '公告',
+                url: route('main')
+            )));
 
         return response()->json([
             'success' => true,

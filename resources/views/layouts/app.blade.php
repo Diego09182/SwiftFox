@@ -4,6 +4,9 @@
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2.0"/>
 	<meta name="csrf-token" content="{{ csrf_token() }}">
+	@auth
+	<meta name="user-id" content="{{ Auth::id() }}">
+	@endauth
     <meta name="description" content="Swift Fox:開源的學生社群軟體" />
     <meta name="keywords" content="學生社群軟體" />
     <title>Swift Fox</title>

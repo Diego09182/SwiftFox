@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreActivityRequest;
 use App\Models\Activity;
+use App\Models\User;
+use App\Notifications\ResourceNotification;
 use App\Services\ActivityService;
+use Illuminate\Support\Facades\Auth;
 
 class ActivityController extends Controller
 {
@@ -24,9 +27,21 @@ class ActivityController extends Controller
 
     public function store(StoreActivityRequest $request)
     {
-        $this->activityService->createActivity(
+        $activity = $this->activityService->createActivity(
             $request->validated(),
             $request->file('file')
+        );
+
+        $activityTitle = $request->validated()['title'] ?? '新活動';
+        User::query()->where('status', 1)->whereKeyNot(Auth::id())->each(
+            fn (User $user) => $user->notify(new ResourceNotification(
+                resourceType: 'activity',
+                resourceId: $activity->id,
+                title: '新活動：'.$activityTitle,
+                reason: '活動資訊已更新',
+                category: '活動',
+                url: route('activity.index')
+            ))
         );
 
         return response()->json([

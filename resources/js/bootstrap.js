@@ -28,7 +28,31 @@ window.Echo = new Echo({
     forceTLS: true
 });
 
-window.Echo.channel('bulletins')
-    .listen('BulletinPublished', (event) => {
-        M.toast({ html: '新公告發布: ' + event.title });
-    });
+if (window.Echo) {
+    var userIdMeta = document.querySelector('meta[name="user-id"]');
+    if (userIdMeta) {
+        window.Echo.private('App.Models.User.' + userIdMeta.content)
+            .notification((notification) => {
+                M.toast({ html: notification.title || '您有一則新通知' });
+
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('Swift Fox - ' + (notification.title || '新通知'), {
+                        body: notification.reason || '',
+                        icon: '/favicon.ico'
+                    });
+                }
+            });
+    }
+
+    window.Echo.channel('bulletins')
+        .listen('BulletinPublished', (event) => {
+            M.toast({ html: '新公告發布: ' + event.title });
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('Swift Fox - 新公告', {
+                    body: event.title,
+                    icon: '/favicon.ico'
+                });
+            }
+        });
+}

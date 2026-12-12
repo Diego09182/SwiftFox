@@ -38,6 +38,7 @@ class User extends Authenticatable
         'ip_address',
         'status',
         'remember_token',
+        'notification_preferences',
     ];
 
     /**
@@ -58,6 +59,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'notification_preferences' => 'array',
     ];
 
     public function posts()

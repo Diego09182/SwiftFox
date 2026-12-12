@@ -81,6 +81,8 @@ Route::middleware(['auth', 'user.data'])->group(function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/read', 'readAll')->name('readAll');
+            Route::post('/{notification}/read', 'read')->name('read');
+            Route::put('/preferences', 'updatePreferences')->name('preferences.update');
         });
 
     /*

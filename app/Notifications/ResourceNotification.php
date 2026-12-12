@@ -5,6 +5,7 @@ namespace App\Notifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ResourceNotification extends Notification implements ShouldQueue
@@ -19,17 +20,38 @@ class ResourceNotification extends Notification implements ShouldQueue
 
     protected $reason;
 
-    public function __construct($resourceType, $resourceId, $title, $reason)
+    protected $category;
+
+    protected $url;
+
+    public function __construct($resourceType, $resourceId, $title, $reason, $category = null, $url = null)
     {
         $this->resourceType = $resourceType;
         $this->resourceId = $resourceId;
         $this->title = $title;
         $this->reason = $reason;
+        $this->category = $category;
+        $this->url = $url;
     }
 
     public function via($notifiable)
     {
-        return ['database', 'broadcast'];
+        $preferences = $notifiable->notification_preferences ?? [];
+        $types = $preferences['types'] ?? ['bulletin', 'comment', 'activity', 'file', 'post', 'article', 'opinion', 'work', 'video'];
+
+        if (! in_array($this->resourceType, $types, true)) {
+            return ['database'];
+        }
+
+        $channels = ['database'];
+        if (! empty($preferences['browser_enabled'])) {
+            $channels[] = 'broadcast';
+        }
+        if (! empty($preferences['email_enabled']) && $notifiable->email) {
+            $channels[] = 'mail';
+        }
+
+        return $channels;
     }
 
     private function getPayload(): array
@@ -39,6 +61,8 @@ class ResourceNotification extends Notification implements ShouldQueue
             'resource_id' => $this->resourceId,
             'title' => $this->title,
             'reason' => $this->reason,
+            'category' => $this->category,
+            'url' => $this->url,
         ];
     }
 
@@ -50,5 +74,18 @@ class ResourceNotification extends Notification implements ShouldQueue
     public function toBroadcast($notifiable)
     {
         return new BroadcastMessage($this->getPayload());
+    }
+
+    public function toMail($notifiable): MailMessage
+    {
+        $mail = (new MailMessage)
+            ->subject($this->title)
+            ->line($this->reason);
+
+        if ($this->url) {
+            $mail->action('查看通知', url($this->url));
+        }
+
+        return $mail;
     }
 }
