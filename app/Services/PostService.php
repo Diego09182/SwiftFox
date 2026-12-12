@@ -7,6 +7,8 @@ use App\Models\Post;
 use App\Models\User;
 use App\Notifications\ResourceNotification;
 use DomainException;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 class PostService extends AbstractService
 {
@@ -96,26 +98,42 @@ class PostService extends AbstractService
 
     public function like(Post $post, User $user): Post
     {
-        if ($this->hasEvaluated($post, $user)) {
-            throw new DomainException('已經評價過了');
-        }
-        $post->increment('like');
-        Evaluation::create(['post_id' => $post->id, 'user_id' => $user->id, 'evaluation' => 1]);
-        $this->clearCache($post->id);
-
-        return $post->fresh();
+        return $this->evaluatePost($post, $user, 1, 'like');
     }
 
     public function dislike(Post $post, User $user): Post
     {
+        return $this->evaluatePost($post, $user, -1, 'dislike');
+    }
+
+    protected function evaluatePost(Post $post, User $user, int $evaluation, string $counter): Post
+    {
         if ($this->hasEvaluated($post, $user)) {
             throw new DomainException('已經評價過了');
         }
-        $post->increment('dislike');
-        Evaluation::create(['post_id' => $post->id, 'user_id' => $user->id, 'evaluation' => -1]);
+
+        try {
+            $updatedPost = DB::transaction(function () use ($post, $user, $evaluation, $counter) {
+                if ($this->hasEvaluated($post, $user)) {
+                    throw new DomainException('已經評價過了');
+                }
+
+                $post->increment($counter);
+                Evaluation::create([
+                    'post_id' => $post->id,
+                    'user_id' => $user->id,
+                    'evaluation' => $evaluation,
+                ]);
+
+                return $post->fresh();
+            });
+        } catch (QueryException) {
+            throw new DomainException('已經評價過了');
+        }
+
         $this->clearCache($post->id);
 
-        return $post->fresh();
+        return $updatedPost;
     }
 
     protected function hasEvaluated(Post $post, User $user): bool

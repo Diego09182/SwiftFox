@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -37,6 +38,31 @@ class PostTest extends TestCase
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'points' => 10,
+        ]);
+    }
+
+    public function test_user_cannot_evaluate_the_same_post_twice()
+    {
+        $user = User::factory()->create();
+        $post = Post::create([
+            'title' => '評價測試',
+            'content' => '評價測試內容',
+            'tag' => '學習問題',
+            'user_id' => $user->id,
+        ]);
+
+        $this->actingAs($user)->postJson("/forum/posts/{$post->id}/like")
+            ->assertOk()
+            ->assertJson(['like' => 1]);
+
+        $this->actingAs($user)->postJson("/forum/posts/{$post->id}/like")
+            ->assertStatus(403)
+            ->assertJson(['message' => '已經評價過了']);
+
+        $this->assertDatabaseCount('evaluations', 1);
+        $this->assertDatabaseHas('posts', [
+            'id' => $post->id,
+            'like' => 1,
         ]);
     }
 

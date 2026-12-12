@@ -19,7 +19,7 @@ trait CacheStrategyTrait
     {
         $ttl += random_int(0, 60);
 
-        $taggedCache = Cache::tags([$this->cacheTag]);
+        $taggedCache = $this->taggedCache();
 
         // 先讀 cache
         $value = $taggedCache->get($key);
@@ -60,7 +60,7 @@ trait CacheStrategyTrait
      */
     protected function getFromCache(string $key)
     {
-        $value = Cache::tags([$this->cacheTag])->get($key);
+        $value = $this->taggedCache()->get($key);
 
         if ($value === self::CACHE_EMPTY) {
             return null;
@@ -74,7 +74,7 @@ trait CacheStrategyTrait
      */
     protected function flushCache(?string $key = null): void
     {
-        $cache = Cache::tags([$this->cacheTag]);
+        $cache = $this->taggedCache();
 
         if ($key) {
             $cache->forget($key);
@@ -83,5 +83,14 @@ trait CacheStrategyTrait
         }
 
         $cache->flush();
+    }
+
+    protected function taggedCache()
+    {
+        try {
+            return Cache::tags([$this->cacheTag]);
+        } catch (\BadMethodCallException) {
+            return Cache::store();
+        }
     }
 }

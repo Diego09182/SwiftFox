@@ -75,6 +75,7 @@ Route::middleware(['auth', 'user.data'])->group(function () {
     Route::controller(ManagementController::class)
         ->prefix('management')
         ->name('management.')
+        ->middleware('ensure.admin')
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/users', 'users')->name('users');
@@ -93,7 +94,9 @@ Route::middleware(['auth', 'user.data'])->group(function () {
         });
 
     // 公告
-    Route::post('/management/bulletin', [BulletinController::class, 'store'])->name('bulletin.store');
+    Route::post('/management/bulletin', [BulletinController::class, 'store'])
+        ->middleware('ensure.admin')
+        ->name('bulletin.store');
 
     /*
     |--------------------------------------------------------------------------

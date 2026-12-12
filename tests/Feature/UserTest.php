@@ -26,6 +26,73 @@ class UserTest extends TestCase
         $this->assertDatabaseHas('users', ['account' => 'testuser']);
     }
 
+    public function test_user_can_login()
+    {
+        $user = User::factory()->create(['account' => 'loginuser']);
+
+        $this->post('/login', [
+            'account' => 'loginuser',
+            'password' => 'password123',
+        ])
+            ->assertRedirect(route('main'));
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'times' => 1,
+        ]);
+    }
+
+    public function test_user_cannot_login_with_wrong_password()
+    {
+        User::factory()->create(['account' => 'loginuser']);
+
+        $this->from('/welcome')->post('/login', [
+            'account' => 'loginuser',
+            'password' => 'wrong-password',
+        ])
+            ->assertRedirect(route('introduction'))
+            ->assertSessionHas('error');
+
+        $this->assertGuest();
+    }
+
+    public function test_disabled_user_cannot_login()
+    {
+        User::factory()->create([
+            'account' => 'disableduser',
+            'status' => 0,
+        ]);
+
+        $this->post('/login', [
+            'account' => 'disableduser',
+            'password' => 'password123',
+        ])
+            ->assertRedirect(route('introduction'))
+            ->assertSessionHas('error');
+
+        $this->assertGuest();
+    }
+
+    public function test_non_admin_cannot_access_management()
+    {
+        $user = User::factory()->create(['administration' => 0]);
+
+        $this->actingAs($user)
+            ->get('/management')
+            ->assertRedirect(route('introduction'))
+            ->assertSessionHas('error');
+    }
+
+    public function test_admin_can_access_management()
+    {
+        $user = User::factory()->create(['administration' => 5]);
+
+        $this->actingAs($user)
+            ->get('/management')
+            ->assertOk();
+    }
+
     public function test_authenticated_user_cannot_access_welcome_page()
     {
         $user = User::factory()->create();

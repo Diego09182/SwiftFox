@@ -96,11 +96,19 @@ class AuthService
      */
     protected function storeDashboardStatsInSession(): void
     {
-        $stats = Cache::tags(['dashboard'])->remember(
-            $this->dashboardCacheKey,
-            $this->dashboardCacheTTL,
-            fn () => $this->buildDashboardStats()
-        );
+        try {
+            $stats = Cache::tags(['dashboard'])->remember(
+                $this->dashboardCacheKey,
+                $this->dashboardCacheTTL,
+                fn () => $this->buildDashboardStats()
+            );
+        } catch (\BadMethodCallException) {
+            $stats = Cache::store()->remember(
+                $this->dashboardCacheKey,
+                $this->dashboardCacheTTL,
+                fn () => $this->buildDashboardStats()
+            );
+        }
 
         session($stats);
     }

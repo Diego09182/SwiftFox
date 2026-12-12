@@ -55,7 +55,7 @@ class PrizeService extends AbstractService
     public function clearCache(?int $id = null): void
     {
         if ($id) {
-            Cache::tags([$this->cacheTag])->forget($this->cacheKey("show_{$id}"));
+            Cache::store()->forget($this->cacheKey("show_{$id}"));
         }
 
         $this->flushCache();
