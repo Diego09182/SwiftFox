@@ -22,9 +22,15 @@ class PrizeRedemptionService extends AbstractService
     public function redeem(User $user, Prize $prize, int $quantity = 1, array $data = []): RedeemResult
     {
         return DB::transaction(function () use ($user, $prize, $quantity, $data) {
+            if ($quantity < 1) {
+                return new RedeemResult(false, 'INVALID_QUANTITY');
+            }
 
-            // 正確併發鎖
             $prize = Prize::whereKey($prize->id)
+                ->lockForUpdate()
+                ->first();
+
+            $user = User::whereKey($user->id)
                 ->lockForUpdate()
                 ->first();
 

@@ -14,36 +14,16 @@ use App\Models\User;
 use App\Models\Video;
 use App\Models\Work;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class ManagementController extends Controller
 {
-    private function checkAdmin()
-    {
-        $user = Auth::user();
-
-        if ($user->administration != 5) {
-            Auth::logout();
-
-            return redirect()->route('welcome')->with('error', '權限不足，無法進入後台');
-        }
-    }
-
     public function index()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         return view('swiftfox.management.index');
     }
 
     public function users()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $users = User::paginate(8);
 
         return view('swiftfox.management.users', compact('users'));
@@ -51,10 +31,6 @@ class ManagementController extends Controller
 
     public function reports()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $reports = Report::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.reports', compact('reports'));
@@ -62,10 +38,6 @@ class ManagementController extends Controller
 
     public function posts()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $posts = Post::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.posts', compact('posts'));
@@ -73,10 +45,6 @@ class ManagementController extends Controller
 
     public function articles()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $articles = Article::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.articles', compact('articles'));
@@ -84,10 +52,6 @@ class ManagementController extends Controller
 
     public function opinions()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $opinions = Opinion::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.opinions', compact('opinions'));
@@ -95,10 +59,6 @@ class ManagementController extends Controller
 
     public function works()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $works = Work::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.works', compact('works'));
@@ -106,10 +66,6 @@ class ManagementController extends Controller
 
     public function clubs()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $clubs = Club::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.clubs', compact('clubs'));
@@ -117,10 +73,6 @@ class ManagementController extends Controller
 
     public function videos()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $videos = Video::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.videos', compact('videos'));
@@ -128,10 +80,6 @@ class ManagementController extends Controller
 
     public function files()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $files = File::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.files', compact('files'));
@@ -139,10 +87,6 @@ class ManagementController extends Controller
 
     public function prizeRedemptions()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $redemptions = PrizeRedemption::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.prizeRedemptions', compact('redemptions'));
@@ -150,10 +94,6 @@ class ManagementController extends Controller
 
     public function prizes()
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $prizes = Prize::orderBy('id', 'desc')->paginate(8);
 
         return view('swiftfox.management.prizes', compact('prizes'));
@@ -161,10 +101,6 @@ class ManagementController extends Controller
 
     public function update(Request $request, User $user)
     {
-        if ($this->checkAdmin()) {
-            return $this->checkAdmin();
-        }
-
         $validatedData = $request->validate([
             'administration' => 'required|integer|min:1|max:5',
             'status' => 'required|integer|in:0,1',

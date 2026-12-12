@@ -41,7 +41,7 @@ class CommentService
 
     protected function canDeleteComment(Comment $comment): bool
     {
-        return Gate::allows('delete-comment', $comment);
+        return Gate::allows('delete', $comment);
     }
 
     protected function deleteSuccess(): array
