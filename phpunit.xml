@@ -21,6 +21,11 @@
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
         <env name="ASSET_URL" value=""/>
+        <env name="LOG_SLACK_WEBHOOK_URL" value=""/>
+        <env name="LOG_PAPERTRAIL_HANDLER" value=""/>
+        <env name="PAPERTRAIL_URL" value=""/>
+        <env name="PAPERTRAIL_PORT" value=""/>
+        <env name="LOG_STDERR_FORMATTER" value=""/>
         <env name="BROADCAST_DRIVER" value="null"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_DRIVER" value="array"/>

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class UserTest extends TestCase
@@ -91,6 +93,36 @@ class UserTest extends TestCase
         $this->actingAs($user)
             ->get('/management')
             ->assertOk();
+    }
+
+    public function test_user_can_reset_password_with_valid_token()
+    {
+        $user = User::factory()->create(['email' => 'reset@example.com']);
+        $token = Password::createToken($user);
+
+        $this->post('/reset-password', [
+            'token' => $token,
+            'email' => 'reset@example.com',
+            'password' => 'Newpass123',
+            'password_confirmation' => 'Newpass123',
+        ])
+            ->assertRedirect(route('introduction'))
+            ->assertSessionHas('success');
+
+        $this->assertTrue(Hash::check('Newpass123', $user->fresh()->password));
+    }
+
+    public function test_password_reset_rejects_invalid_token()
+    {
+        User::factory()->create(['email' => 'reset@example.com']);
+
+        $this->post('/reset-password', [
+            'token' => 'invalid-token',
+            'email' => 'reset@example.com',
+            'password' => 'Newpass123',
+            'password_confirmation' => 'Newpass123',
+        ])
+            ->assertSessionHasErrors('email');
     }
 
     public function test_authenticated_user_cannot_access_welcome_page()

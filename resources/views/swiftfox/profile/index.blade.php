@@ -90,8 +90,8 @@
                                 <input class="file-path validate" type="text" placeholder="選擇您的頭像文件">
                             </div>
                             <div class="center-align" style="margin-top: 1rem;">
-                                @if($user->avatar)
-                                    <img id="avatar-preview" src="{{ asset('storage/'.$user->avatar) }}" alt="頭像預覽" class="circle responsive-img z-depth-2" style="max-width: 150px;">
+                                @if($user->avatar_path)
+                                    <img id="avatar-preview" src="{{ asset('storage/'.$user->avatar_path) }}" alt="頭像預覽" class="circle responsive-img z-depth-2" style="max-width: 150px;">
                                 @else
                                     <img id="avatar-preview" src="#" alt="頭像預覽" class="circle responsive-img z-depth-2" style="display: none; max-width: 150px;">
                                 @endif

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class ProfileService
 {
@@ -19,7 +20,8 @@ class ProfileService
         $user = Auth::user();
 
         $validatedData = $request->validate([
-            'new_password' => 'nullable|string|min:8|max:15|confirmed|different:password',
+            'password' => 'nullable|string',
+            'new_password' => 'nullable|string|min:8|max:15|different:password',
             'name' => 'required|string|min:1|max:8',
             'email' => 'required|email|unique:users,email,'.$user->id,
             'cellphone' => 'required|digits:10|unique:users,cellphone,'.$user->id,
@@ -43,6 +45,12 @@ class ProfileService
         ]);
 
         if (! empty($validatedData['new_password'])) {
+            if (empty($validatedData['password']) || ! Hash::check($validatedData['password'], $user->password)) {
+                throw ValidationException::withMessages([
+                    'password' => '目前密碼不正確',
+                ]);
+            }
+
             $user->password = Hash::make($validatedData['new_password']);
         }
 
@@ -51,8 +59,8 @@ class ProfileService
             $avatar_filename = time().'_'.mt_rand().'.'.$avatar->getClientOriginalExtension();
             $avatar_path = $avatar->storeAs('avatars', $avatar_filename, 'public');
 
-            if ($user->avatar_path && Storage::exists($user->avatar_path)) {
-                Storage::delete($user->avatar_path);
+            if ($user->avatar_path && Storage::disk('public')->exists($user->avatar_path)) {
+                Storage::disk('public')->delete($user->avatar_path);
             }
 
             $user->avatar_filename = $avatar_filename;

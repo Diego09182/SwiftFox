@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Opinion;
 use App\Models\Record;
 use DomainException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class OpinionService extends AbstractService
@@ -50,28 +52,49 @@ class OpinionService extends AbstractService
 
     public function vote(Opinion $opinion, string $voteType): Opinion
     {
+        if (! in_array($voteType, ['agree', 'disagree'], true)) {
+            throw new InvalidArgumentException('不合法的投票類型');
+        }
+
         $userId = Auth::id();
 
-        if ($this->userVoted($userId, $opinion->id)) {
+        if (! $userId) {
+            throw new DomainException('使用者未登入');
+        }
+
+        try {
+            $updatedOpinion = DB::transaction(function () use ($opinion, $userId, $voteType) {
+                $lockedOpinion = Opinion::whereKey($opinion->id)->lockForUpdate()->firstOrFail();
+
+                if ((int) $lockedOpinion->status !== 1) {
+                    throw new DomainException('此議題已停止投票');
+                }
+
+                if ($lockedOpinion->finished_time && now()->greaterThanOrEqualTo($lockedOpinion->finished_time)) {
+                    throw new DomainException('此議題投票已截止');
+                }
+
+                if ($this->userVoted($userId, $lockedOpinion->id)) {
+                    throw new DomainException('您已經對這個議題投過票');
+                }
+
+                $lockedOpinion->increment($voteType);
+                $lockedOpinion->increment('count');
+
+                Record::create([
+                    'user_id' => $userId,
+                    'opinion_id' => $lockedOpinion->id,
+                ]);
+
+                return $lockedOpinion->fresh();
+            });
+        } catch (QueryException) {
             throw new DomainException('您已經對這個議題投過票');
         }
 
-        match ($voteType) {
-            'agree' => $opinion->increment('agree'),
-            'disagree' => $opinion->increment('disagree'),
-            default => throw new InvalidArgumentException('不合法的投票類型'),
-        };
-
-        $opinion->increment('count');
-
-        Record::create([
-            'user_id' => $userId,
-            'opinion_id' => $opinion->id,
-        ]);
-
         $this->clearCache($opinion->id);
 
-        return $opinion->fresh();
+        return $updatedOpinion;
     }
 
     protected function userVoted(int $userId, int $opinionId): bool
