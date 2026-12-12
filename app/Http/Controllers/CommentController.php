@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCommentRequest;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Services\CommentService;
+use App\Services\PointService;
 use Illuminate\Support\Facades\Auth;
 
 class CommentController extends Controller
@@ -16,9 +17,7 @@ class CommentController extends Controller
 
     public function store(StoreCommentRequest $request, Post $post)
     {
-        $this->commentService->storeComment($post, $request->validated());
-
-        Auth::user()->increment('points', 3);
+        app(PointService::class)->award(Auth::user(), 3, fn () => $this->commentService->storeComment($post, $request->validated()));
 
         return redirect()
             ->route('forum.show', ['post' => $post->id])

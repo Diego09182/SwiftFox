@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Comment;
 use App\Models\Post;
+use App\Policies\CommentPolicy;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
 
 class CommentService
 {
@@ -41,7 +41,9 @@ class CommentService
 
     protected function canDeleteComment(Comment $comment): bool
     {
-        return Gate::allows('delete', $comment);
+        $user = Auth::user();
+
+        return $user ? (new CommentPolicy)->delete($user, $comment) : false;
     }
 
     protected function deleteSuccess(): array

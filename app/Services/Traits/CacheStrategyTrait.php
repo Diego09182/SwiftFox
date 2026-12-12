@@ -2,6 +2,7 @@
 
 namespace App\Services\Traits;
 
+use App\Services\CacheRepository;
 use Illuminate\Support\Facades\Cache;
 
 trait CacheStrategyTrait
@@ -87,10 +88,6 @@ trait CacheStrategyTrait
 
     protected function taggedCache()
     {
-        try {
-            return Cache::tags([$this->cacheTag]);
-        } catch (\BadMethodCallException) {
-            return Cache::store();
-        }
+        return app(CacheRepository::class)->store($this->cacheTag);
     }
 }

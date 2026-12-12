@@ -80,9 +80,13 @@ class PostService extends AbstractService
     {
         $data['user_id'] = $user->id;
         $data['content'] = nl2br($data['content'] ?? '');
-        $post = Post::create($data);
-        $user->increment('points', 10);
-        $this->clearCache();
+
+        $post = app(PointService::class)->award($user, 10, function () use ($data) {
+            $post = Post::create($data);
+            $this->clearCache();
+
+            return $post;
+        });
 
         return $post->fresh();
     }

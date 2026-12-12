@@ -10,7 +10,6 @@ use App\Models\User;
 use App\Models\Work;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 
 class AuthService
@@ -96,19 +95,12 @@ class AuthService
      */
     protected function storeDashboardStatsInSession(): void
     {
-        try {
-            $stats = Cache::tags(['dashboard'])->remember(
-                $this->dashboardCacheKey,
-                $this->dashboardCacheTTL,
-                fn () => $this->buildDashboardStats()
-            );
-        } catch (\BadMethodCallException) {
-            $stats = Cache::store()->remember(
-                $this->dashboardCacheKey,
-                $this->dashboardCacheTTL,
-                fn () => $this->buildDashboardStats()
-            );
-        }
+        $stats = app(CacheRepository::class)->remember(
+            'dashboard',
+            $this->dashboardCacheKey,
+            $this->dashboardCacheTTL,
+            fn () => $this->buildDashboardStats()
+        );
 
         session($stats);
     }

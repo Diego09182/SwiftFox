@@ -6,6 +6,7 @@ use App\Http\Requests\StoreOpinionRequest;
 use App\Models\Opinion;
 use App\Notifications\ResourceNotification;
 use App\Services\OpinionService;
+use App\Services\PointService;
 use Illuminate\Support\Facades\Auth;
 
 class OpinionController extends Controller
@@ -88,9 +89,7 @@ class OpinionController extends Controller
     {
         $validatedData = $request->validated();
 
-        $this->opinionService->createOpinion($validatedData);
-
-        Auth::user()->increment('points', 10);
+        app(PointService::class)->award(Auth::user(), 10, fn () => $this->opinionService->createOpinion($validatedData));
 
         return redirect()
             ->route('opinion.index')

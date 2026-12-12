@@ -33,6 +33,11 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="REDIS_QUEUE" value="default"/>
+        <env name="SQS_PREFIX" value="https://sqs.us-east-1.amazonaws.com/your-account-id"/>
+        <env name="SQS_QUEUE" value="default"/>
+        <env name="SQS_SUFFIX" value=""/>
+        <env name="QUEUE_FAILED_DRIVER" value="database-uuids"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
     </php>

@@ -44,9 +44,12 @@ class FileService extends AbstractService
         $data['user_id'] = $user->id;
         $data['content'] = $data['content'] ?? null;
 
-        $file = File::create($data);
-        $user->increment('points', 10);
-        $this->clearCache();
+        $file = app(PointService::class)->award($user, 10, function () use ($data) {
+            $file = File::create($data);
+            $this->clearCache();
+
+            return $file;
+        });
 
         return $file->fresh();
     }

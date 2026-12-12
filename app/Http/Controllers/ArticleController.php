@@ -6,6 +6,7 @@ use App\Http\Requests\StoreArticleRequest;
 use App\Models\Article;
 use App\Notifications\ResourceNotification;
 use App\Services\ArticleService;
+use App\Services\PointService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -38,9 +39,7 @@ class ArticleController extends Controller
 
     public function store(StoreArticleRequest $request)
     {
-        $this->articleService->createArticle($request->validated());
-
-        Auth::user()->increment('points', 10);
+        app(PointService::class)->award(Auth::user(), 10, fn () => $this->articleService->createArticle($request->validated()));
 
         return redirect()
             ->route('article.index')

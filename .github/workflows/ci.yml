@@ -10,7 +10,7 @@ jobs:
 
     strategy:
       matrix:
-        php: [8.2]
+        php: [8.2, 8.3]
 
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, pdo_sqlite
-          coverage: none
+          coverage: xdebug
 
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
@@ -51,5 +51,13 @@ jobs:
       - name: Build Frontend
         run: npm run build
 
-      - name: Run Tests
-        run: php artisan test --colors=always
+      - name: Run Tests With Coverage
+        run: php artisan test --coverage-clover=coverage.xml --colors=always
+
+      - name: Upload Coverage
+        if: matrix.php == '8.2'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
+          if-no-files-found: error

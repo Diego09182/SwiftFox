@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Work;
 use App\Notifications\ResourceNotification;
+use App\Services\PointService;
 use App\Services\WorkService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,11 +36,7 @@ class WorkController extends Controller
             'name.max' => '作品集名稱不能超過20個字',
         ]);
 
-        $this->workService->createWork($validatedData);
-
-        $user = Auth::user();
-
-        $user->increment('points', 10);
+        app(PointService::class)->award(Auth::user(), 10, fn () => $this->workService->createWork($validatedData));
 
         return redirect()->route('work.index')->with('success', '作品集已創建成功！');
     }
@@ -62,9 +59,8 @@ class WorkController extends Controller
         return view('swiftfox.work.show', compact('work', 'photos'));
     }
 
-    public function destroy($id)
+    public function destroy(Work $work)
     {
-        $work = Work::findOrFail($id);
 
         $this->authorize('delete', $work);
 
@@ -81,7 +77,7 @@ class WorkController extends Controller
             ));
         }
 
-        $this->workService->deleteWork($id);
+        $this->workService->deleteWork($work);
 
         return redirect()->route('work.index')->with('success', '作品集已成功刪除！');
     }
